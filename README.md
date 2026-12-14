@@ -127,9 +127,6 @@ The dataset contains 27 CSV tables:
 - **3 bridges:** transaction-agent allocation, lead-campaign touchpoints and customer-property interactions.
 
 See:
-- [`docs/DataDictionary.csv`](docs/DataDictionary.csv)
-- [`docs/Relationship_Map.csv`](docs/Relationship_Map.csv)
-- [`docs/Table_Manifest.csv`](docs/Table_Manifest.csv)
 - [`powerbi/model/Relationship_Design.md`](powerbi/model/Relationship_Design.md)
 
 ### Important modelling rules
