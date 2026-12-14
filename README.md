@@ -2,6 +2,17 @@
 
 An end-to-end business intelligence solution for a UAE real estate brokerage. The project connects CRM, lead management, agent performance, property inventory, marketing, transactions, customers, and commission reporting into a structured commercial intelligence model.
 
+<img width="1357" height="688" alt="Power bi screenshot-1" src="https://github.com/user-attachments/assets/6d0f75cd-05b3-431a-a8fc-04808b88fe29" />
+
+<img width="1357" height="689" alt="Power bi screenshot-2" src="https://github.com/user-attachments/assets/5b39093d-8dc3-4302-ac72-32e2a23c0f2d" />
+
+<img width="1357" height="665" alt="Power bi screenshot-3" src="https://github.com/user-attachments/assets/3d2897d0-1664-45d3-a79a-579b5d9769f5" />
+
+<img width="1357" height="672" alt="Power bi screenshot-4" src="https://github.com/user-attachments/assets/528d3f99-c9c3-48ec-9518-31713bc4dc17" />
+
+<img width="1357" height="667" alt="Power bi screenshot-5" src="https://github.com/user-attachments/assets/4a3440a6-7da6-425d-8bc3-d35377dc0bd8" />
+
+<img width="1357" height="665" alt="Power bi screenshot-6" src="https://github.com/user-attachments/assets/547287f6-183e-46bc-b613-aa3192d0a3ec" />
 
 ---
 
