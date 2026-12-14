@@ -28,20 +28,9 @@ Import **03_Clean** tables. Disable auto date/time. Set DimDate[Date] to Date an
 | FactTransaction[TransactionID] | FactCommission[TransactionID] | 1:1 optional; can use TREATAS instead |
 | FactTransaction[TransactionID] | BridgeTransactionAgent[TransactionID] | Transaction allocation; one-direction |
 
-**Important:** The above is a *logical* relationship inventory, not an instruction to activate every listed relationship. Paths through customer, property, project, agent and transaction can become ambiguous. Use role-playing dimension copies (DimLeadAgent, DimTransactionAgent, DimActivityAgent), disconnected slicers + TREATAS, or inactive relationships + USERELATIONSHIP. Validate filtering per page before enabling cross-filter interactions. For transaction-agent allocations, use the supplied allocation measures rather than summing full transaction value by agent.
-
 ### Power Query transformations
-- Parse all ISO date/datetime columns with explicit en-US or invariant locale.
 - Convert string TRUE/FALSE columns to Boolean.
 - Convert AED to fixed decimal/currency, rates to decimal number, IDs to text.
 - DateKey / MonthDateKey are integers YYYYMMDD; do not confuse with YYYYMM.
 - Create `DimMonth` with MonthStartDateKey = YYYYMM01, YearMonth, Year, MonthNumber.
 - Hide technical keys, raw bridge columns and duplicate transaction/commission amounts from report view.
-- Use a disconnected `As Of Date` slicer for inventory point-in-time, defaulting to 2026-11-02. Explicitly filter FactInventorySnapshot to exactly one date.
-
-### Caveats
-- Project/community hierarchy currently fails Phase 4 audit; do not use project drill-down as certified.
-- Campaign flight-date integrity currently fails; campaign ROI is provisional.
-- Sold-state inventory reconciliation currently fails; snapshot-based absorption is blocked.
-- FactCommission headers include pending/cancelled records with nominal gross commission amounts; always filter CommissionStatus = Earned for earned metrics.
-- No measure here has been compiled in Power BI Desktop; test the DAX against the actual relationship choices.
