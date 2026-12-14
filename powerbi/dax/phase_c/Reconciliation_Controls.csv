@@ -1,0 +1,12 @@
+﻿Control,ExpectedValue,BusinessRule
+Completed deals,2169,Distinct completed TransactionID
+Completed GTV AED,4289883879.0,Completed transaction value
+Agent allocated GTV AED,4289883879.0,Bridge allocation on completed transactions
+Agent allocated GTV minus GTV AED,0.0,Must equal zero within rounding
+Earned gross commission AED,85734427.68,Earned commission for completed transactions
+Earned net brokerage commission AED,45268102.44,Earned net commission for completed transactions
+Valid lead count,20000,Nonduplicate leads
+Primary attribution bridge rows,20000,Should equal total leads when complete
+Primary-attributed valid leads,20000,Distinct valid primary-attributed leads
+Inventory snapshot rows,175000,"Stock snapshots, not additive across dates"
+Marketing actual spend total AED,50503558.21,Uncertified until campaign date corrections

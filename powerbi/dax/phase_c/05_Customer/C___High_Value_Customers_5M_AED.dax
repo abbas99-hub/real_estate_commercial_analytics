@@ -1,0 +1,2 @@
+// C | High Value Customers 5M AED
+COUNTROWS(FILTER(VALUES(DimCustomer[CustomerID]), [C | Customer Lifetime GTV AED] >= 5000000))

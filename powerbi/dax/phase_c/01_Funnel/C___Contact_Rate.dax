@@ -1,0 +1,2 @@
+// C | Contact Rate
+DIVIDE([C | Contacted Leads], [C | Valid Leads])

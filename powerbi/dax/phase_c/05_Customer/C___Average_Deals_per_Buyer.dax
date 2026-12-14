@@ -1,0 +1,2 @@
+// C | Average Deals per Buyer
+DIVIDE([Completed Deals], [C | Transacting Customers])

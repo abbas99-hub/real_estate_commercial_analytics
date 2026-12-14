@@ -1,0 +1,2 @@
+// C | Lead Loss Rate
+DIVIDE([C | Lost Leads], [C | Valid Leads])

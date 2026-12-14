@@ -1,0 +1,2 @@
+// C | Lead Conversion Rate Verified
+DIVIDE([C | Converted Leads Verified], [C | Valid Leads])

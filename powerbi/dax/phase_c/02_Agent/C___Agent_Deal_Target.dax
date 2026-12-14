@@ -1,0 +1,2 @@
+// C | Agent Deal Target
+SUM(FactMonthlyTargets[DealTarget])

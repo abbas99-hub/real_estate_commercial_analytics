@@ -1,0 +1,2 @@
+// C | Off Plan GTV AED
+CALCULATE([Gross Transaction Value AED], FactTransaction[MarketType] = "Off-plan")

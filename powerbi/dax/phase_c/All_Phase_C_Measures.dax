@@ -1,0 +1,219 @@
+// 01 Funnel | C | Valid Leads
+CALCULATE(DISTINCTCOUNT(FactLead[LeadID]), FactLead[IsDuplicate] = FALSE())
+
+// 01 Funnel | C | Qualified Leads
+CALCULATE([C | Valid Leads], FactLead[QualificationStatus] = "Qualified")
+
+// 01 Funnel | C | Qualification Rate
+DIVIDE([C | Qualified Leads], [C | Valid Leads])
+
+// 01 Funnel | C | Converted Leads Flag
+CALCULATE([C | Valid Leads], FactLead[IsConverted] = TRUE())
+
+// 01 Funnel | C | Converted Leads Verified
+VAR CompletedLeadIDs = CALCULATETABLE(VALUES(FactTransaction[LeadID]), FactTransaction[TransactionStatus] = "Completed")
+RETURN CALCULATE([C | Valid Leads], TREATAS(CompletedLeadIDs, FactLead[LeadID]))
+
+// 01 Funnel | C | Lead Conversion Rate Verified
+DIVIDE([C | Converted Leads Verified], [C | Valid Leads])
+
+// 01 Funnel | C | Open Leads
+CALCULATE([C | Valid Leads], NOT(FactLead[LeadStatus] IN {"Converted","Lost","Unresponsive"}))
+
+// 01 Funnel | C | Lost Leads
+CALCULATE([C | Valid Leads], FactLead[LeadStatus] = "Lost")
+
+// 01 Funnel | C | Lead Loss Rate
+DIVIDE([C | Lost Leads], [C | Valid Leads])
+
+// 01 Funnel | C | Open Pipeline AED
+CALCULATE(SUM(FactLead[ExpectedDealValueAED]), FactLead[IsDuplicate] = FALSE(), NOT(FactLead[LeadStatus] IN {"Converted","Lost","Unresponsive"}))
+
+// 01 Funnel | C | Contacted Leads
+VAR IDs = CALCULATETABLE(VALUES(FactActivity[LeadID]), FactActivity[ActivityStatus] = "Completed")
+RETURN CALCULATE([C | Valid Leads], TREATAS(IDs, FactLead[LeadID]))
+
+// 01 Funnel | C | Contact Rate
+DIVIDE([C | Contacted Leads], [C | Valid Leads])
+
+// 01 Funnel | C | Response SLA 15m Rate
+DIVIDE(CALCULATE([C | Valid Leads], FactLead[FirstResponseMinutes] >= 0, FactLead[FirstResponseMinutes] <= 15), CALCULATE([C | Valid Leads], NOT ISBLANK(FactLead[FirstResponseMinutes])))
+
+// 01 Funnel | C | Average First Response Minutes
+CALCULATE(AVERAGE(FactLead[FirstResponseMinutes]), FactLead[FirstResponseMinutes] >= 0)
+
+// 01 Funnel | C | Leads With Completed Viewings
+VAR IDs = CALCULATETABLE(VALUES(FactViewing[LeadID]), FactViewing[ViewingStatus] = "Completed")
+RETURN CALCULATE([C | Valid Leads], TREATAS(IDs, FactLead[LeadID]))
+
+// 01 Funnel | C | Lead to Viewing Rate
+DIVIDE([C | Leads With Completed Viewings], [C | Valid Leads])
+
+// 01 Funnel | C | Viewing to Deal Rate
+VAR Viewed = CALCULATETABLE(VALUES(FactViewing[LeadID]), FactViewing[ViewingStatus] = "Completed")
+VAR Sold = CALCULATETABLE(VALUES(FactTransaction[LeadID]), FactTransaction[TransactionStatus] = "Completed")
+RETURN DIVIDE(COUNTROWS(INTERSECT(Viewed, Sold)), COUNTROWS(Viewed))
+
+// 01 Funnel | C | Overdue Follow Ups
+VAR Cutoff = MIN(DATE(2026,11,2), MAX(DimDate[Date]))
+RETURN CALCULATE([C | Valid Leads], NOT(FactLead[LeadStatus] IN {"Converted","Lost","Unresponsive"}), NOT ISBLANK(FactLead[NextFollowUpDate]), FactLead[NextFollowUpDate] < Cutoff)
+
+// 01 Funnel | C | Leads Without Activity
+VAR ActivityLeadIDs = VALUES(FactActivity[LeadID])
+RETURN CALCULATE([C | Valid Leads], NOT(FactLead[LeadID] IN ActivityLeadIDs))
+
+// 02 Agent | C | Agent Allocated GTV AED
+SUMX(BridgeTransactionAgent, VAR TxID = BridgeTransactionAgent[TransactionID]
+VAR TxValue = LOOKUPVALUE(FactTransaction[TransactionValueAED], FactTransaction[TransactionID], TxID)
+VAR TxStatus = LOOKUPVALUE(FactTransaction[TransactionStatus], FactTransaction[TransactionID], TxID)
+RETURN IF(TxStatus = "Completed", TxValue * DIVIDE(BridgeTransactionAgent[AgentAllocationPercentage],100), 0))
+
+// 02 Agent | C | Agent Allocated Commission AED
+SUMX(BridgeTransactionAgent, VAR TxID = BridgeTransactionAgent[TransactionID]
+VAR TxStatus = LOOKUPVALUE(FactTransaction[TransactionStatus], FactTransaction[TransactionID], TxID)
+RETURN IF(TxStatus = "Completed", BridgeTransactionAgent[AgentCommissionAED], 0))
+
+// 02 Agent | C | Agent Deal Participation
+CALCULATE(DISTINCTCOUNT(BridgeTransactionAgent[TransactionID]), FactTransaction[TransactionStatus] = "Completed")
+
+// 02 Agent | C | Agent Allocated Deal Equivalents
+SUMX(BridgeTransactionAgent, VAR TxStatus = LOOKUPVALUE(FactTransaction[TransactionStatus], FactTransaction[TransactionID], BridgeTransactionAgent[TransactionID])
+RETURN IF(TxStatus = "Completed", DIVIDE(BridgeTransactionAgent[AgentAllocationPercentage],100),0))
+
+// 02 Agent | C | Agent Average Allocated Deal Size AED
+DIVIDE([C | Agent Allocated GTV AED], [C | Agent Allocated Deal Equivalents])
+
+// 02 Agent | C | Agent Rank by GTV
+RANKX(ALLSELECTED(DimAgent[AgentID]), [C | Agent Allocated GTV AED], , DESC, DENSE)
+
+// 02 Agent | C | Team GTV Share
+DIVIDE([C | Agent Allocated GTV AED], CALCULATE([C | Agent Allocated GTV AED], REMOVEFILTERS(DimSalesTeam), REMOVEFILTERS(DimAgent)))
+
+// 02 Agent | C | Agent Deal Target
+SUM(FactMonthlyTargets[DealTarget])
+
+// 02 Agent | C | Agent Commission Target AED
+SUM(FactMonthlyTargets[CommissionTargetAED])
+
+// 02 Agent | C | Agent Deal Target Achievement
+DIVIDE([C | Agent Allocated Deal Equivalents], [C | Agent Deal Target])
+
+// 03 Marketing | C | Marketing Spend AED
+SUM(FactMarketingSpend[ActualSpendAED])
+
+// 03 Marketing | C | Marketing Budget AED
+SUM(FactMarketingSpend[PlannedBudgetAED])
+
+// 03 Marketing | C | Marketing Budget Utilization
+DIVIDE([C | Marketing Spend AED], [C | Marketing Budget AED])
+
+// 03 Marketing | C | Primary Attributed Leads
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE([C | Valid Leads], TREATAS(IDs, FactLead[LeadID]))
+
+// 03 Marketing | C | Primary Qualified Leads
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE([C | Qualified Leads], TREATAS(IDs, FactLead[LeadID]))
+
+// 03 Marketing | C | Cost per Primary Lead AED
+DIVIDE([C | Marketing Spend AED], [C | Primary Attributed Leads])
+
+// 03 Marketing | C | Cost per Qualified Lead AED
+DIVIDE([C | Marketing Spend AED], [C | Primary Qualified Leads])
+
+// 03 Marketing | C | Primary Attributed Deals
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE(DISTINCTCOUNT(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed", TREATAS(IDs, FactTransaction[LeadID]))
+
+// 03 Marketing | C | Cost per Attributed Deal AED
+DIVIDE([C | Marketing Spend AED], [C | Primary Attributed Deals])
+
+// 03 Marketing | C | Primary Attributed GTV AED
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE(SUM(FactTransaction[TransactionValueAED]), FactTransaction[TransactionStatus] = "Completed", TREATAS(IDs, FactTransaction[LeadID]))
+
+// 03 Marketing | C | Primary Attributed Gross Commission AED
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+VAR TxIDs = CALCULATETABLE(VALUES(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed", TREATAS(IDs, FactTransaction[LeadID]))
+RETURN CALCULATE(SUM(FactCommission[GrossCommissionAED]), FactCommission[CommissionStatus] = "Earned", TREATAS(TxIDs, FactCommission[TransactionID]))
+
+// 03 Marketing | C | Marketing ROAS Gross Commission
+DIVIDE([C | Primary Attributed Gross Commission AED], [C | Marketing Spend AED])
+
+// 03 Marketing | C | Campaign ROI Gross Commission
+DIVIDE([C | Primary Attributed Gross Commission AED] - [C | Marketing Spend AED], [C | Marketing Spend AED])
+
+// 03 Marketing | C | Assisted Touch Leads
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = FALSE())
+RETURN CALCULATE([C | Valid Leads], TREATAS(IDs, FactLead[LeadID]))
+
+// 04 Inventory | C | Snapshot As Of DateKey
+VAR SelectedDate = MIN(MAX(DimDate[Date]), DATE(2026,11,2))
+VAR DateKeyLimit = YEAR(SelectedDate)*10000 + MONTH(SelectedDate)*100 + DAY(SelectedDate)
+RETURN CALCULATE(MAX(FactInventorySnapshot[SnapshotDateKey]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] <= DateKeyLimit)
+
+// 04 Inventory | C | Available Inventory Units
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsActiveListing] = TRUE(), FactInventorySnapshot[IsSold] = FALSE(), FactInventorySnapshot[IsReserved] = FALSE())
+
+// 04 Inventory | C | Reserved Inventory Units
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsReserved] = TRUE())
+
+// 04 Inventory | C | Sold Inventory Units
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsSold] = TRUE())
+
+// 04 Inventory | C | Available Inventory Value AED
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(SUM(FactInventorySnapshot[ListingPriceAED]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsActiveListing] = TRUE(), FactInventorySnapshot[IsSold] = FALSE(), FactInventorySnapshot[IsReserved] = FALSE())
+
+// 04 Inventory | C | Available Inventory 90 Plus Days
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsActiveListing] = TRUE(), FactInventorySnapshot[IsSold] = FALSE(), FactInventorySnapshot[DaysOnMarket] >= 90)
+
+// 04 Inventory | C | Average Active Days on Market
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(AVERAGE(FactInventorySnapshot[DaysOnMarket]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsActiveListing] = TRUE(), FactInventorySnapshot[IsSold] = FALSE())
+
+// 04 Inventory | C | Off Plan GTV AED
+CALCULATE([Gross Transaction Value AED], FactTransaction[MarketType] = "Off-plan")
+
+// 04 Inventory | C | Secondary GTV AED
+CALCULATE([Gross Transaction Value AED], FactTransaction[MarketType] = "Secondary")
+
+// 04 Inventory | C | Average Sale Price per SqFt AED
+DIVIDE(CALCULATE(SUM(FactTransaction[TransactionValueAED]), FactTransaction[TransactionStatus] = "Completed"), CALCULATE(SUMX(FactTransaction, IF(FactTransaction[TransactionStatus] = "Completed", LOOKUPVALUE(DimProperty[BuiltUpAreaSqFt], DimProperty[PropertyID], FactTransaction[PropertyID]), 0))))
+
+// 05 Customer | C | Transacting Customers
+CALCULATE(DISTINCTCOUNT(FactTransaction[CustomerID]), FactTransaction[TransactionStatus] = "Completed")
+
+// 05 Customer | C | Repeat Transacting Customers
+COUNTROWS(FILTER(VALUES(FactTransaction[CustomerID]), CALCULATE(DISTINCTCOUNT(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed") >= 2))
+
+// 05 Customer | C | Repeat Customer Rate
+DIVIDE([C | Repeat Transacting Customers], [C | Transacting Customers])
+
+// 05 Customer | C | Customer GTV per Buyer AED
+DIVIDE([Gross Transaction Value AED], [C | Transacting Customers])
+
+// 05 Customer | C | Average Deals per Buyer
+DIVIDE([Completed Deals], [C | Transacting Customers])
+
+// 05 Customer | C | Customer Lifetime GTV AED
+CALCULATE([Gross Transaction Value AED], REMOVEFILTERS(DimDate))
+
+// 05 Customer | C | High Value Customers 5M AED
+COUNTROWS(FILTER(VALUES(DimCustomer[CustomerID]), [C | Customer Lifetime GTV AED] >= 5000000))
+
+// 06 Dynamic | C | KPI Growth Color
+SWITCH(TRUE(), ISBLANK([GTV QoQ Growth %]), "#F4D6B0", [GTV QoQ Growth %] > 0, "#5BC0DE", [GTV QoQ Growth %] < 0, "#D97706", "#F4D6B0")
+
+// 06 Dynamic | C | Target Achievement Color
+VAR Ratio = [Deal Target Achievement]
+RETURN SWITCH(TRUE(), ISBLANK(Ratio), "#F4D6B0", Ratio >= 1, "#5BC0DE", Ratio >= 0.9, "#F4D6B0", "#D97706")
+
+// 06 Dynamic | C | Executive Narrative
+VAR Growth = [GTV QoQ Growth %]
+VAR Deals = [Completed Deals]
+RETURN "Completed deals: " & FORMAT(Deals, "#,0") & ". Quarter-on-quarter GTV " & IF(ISBLANK(Growth), "has no comparable baseline.", IF(Growth >= 0, "grew ", "declined ") & FORMAT(ABS(Growth), "0.0%") & ".")

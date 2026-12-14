@@ -1,0 +1,3 @@
+// C | Available Inventory Units
+VAR Key = [C | Snapshot As Of DateKey]
+RETURN CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] = Key, FactInventorySnapshot[IsActiveListing] = TRUE(), FactInventorySnapshot[IsSold] = FALSE(), FactInventorySnapshot[IsReserved] = FALSE())

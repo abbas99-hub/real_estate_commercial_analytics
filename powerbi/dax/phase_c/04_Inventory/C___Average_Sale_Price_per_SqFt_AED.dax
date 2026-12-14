@@ -1,0 +1,2 @@
+// C | Average Sale Price per SqFt AED
+DIVIDE(CALCULATE(SUM(FactTransaction[TransactionValueAED]), FactTransaction[TransactionStatus] = "Completed"), CALCULATE(SUMX(FactTransaction, IF(FactTransaction[TransactionStatus] = "Completed", LOOKUPVALUE(DimProperty[BuiltUpAreaSqFt], DimProperty[PropertyID], FactTransaction[PropertyID]), 0))))

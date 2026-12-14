@@ -1,0 +1,2 @@
+// C | Open Pipeline AED
+CALCULATE(SUM(FactLead[ExpectedDealValueAED]), FactLead[IsDuplicate] = FALSE(), NOT(FactLead[LeadStatus] IN {"Converted","Lost","Unresponsive"}))

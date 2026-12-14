@@ -1,0 +1,4 @@
+// C | Primary Attributed Gross Commission AED
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+VAR TxIDs = CALCULATETABLE(VALUES(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed", TREATAS(IDs, FactTransaction[LeadID]))
+RETURN CALCULATE(SUM(FactCommission[GrossCommissionAED]), FactCommission[CommissionStatus] = "Earned", TREATAS(TxIDs, FactCommission[TransactionID]))

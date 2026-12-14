@@ -1,0 +1,3 @@
+// C | Agent Allocated Deal Equivalents
+SUMX(BridgeTransactionAgent, VAR TxStatus = LOOKUPVALUE(FactTransaction[TransactionStatus], FactTransaction[TransactionID], BridgeTransactionAgent[TransactionID])
+RETURN IF(TxStatus = "Completed", DIVIDE(BridgeTransactionAgent[AgentAllocationPercentage],100),0))

@@ -1,0 +1,3 @@
+// C | Leads With Completed Viewings
+VAR IDs = CALCULATETABLE(VALUES(FactViewing[LeadID]), FactViewing[ViewingStatus] = "Completed")
+RETURN CALCULATE([C | Valid Leads], TREATAS(IDs, FactLead[LeadID]))

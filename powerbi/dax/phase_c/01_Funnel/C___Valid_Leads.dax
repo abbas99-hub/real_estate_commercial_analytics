@@ -1,0 +1,2 @@
+// C | Valid Leads
+CALCULATE(DISTINCTCOUNT(FactLead[LeadID]), FactLead[IsDuplicate] = FALSE())

@@ -1,0 +1,2 @@
+// C | Marketing Spend AED
+SUM(FactMarketingSpend[ActualSpendAED])

@@ -1,0 +1,2 @@
+// C | Customer GTV per Buyer AED
+DIVIDE([Gross Transaction Value AED], [C | Transacting Customers])

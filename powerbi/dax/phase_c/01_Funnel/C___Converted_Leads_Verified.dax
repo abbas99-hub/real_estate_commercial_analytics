@@ -1,0 +1,3 @@
+// C | Converted Leads Verified
+VAR CompletedLeadIDs = CALCULATETABLE(VALUES(FactTransaction[LeadID]), FactTransaction[TransactionStatus] = "Completed")
+RETURN CALCULATE([C | Valid Leads], TREATAS(CompletedLeadIDs, FactLead[LeadID]))

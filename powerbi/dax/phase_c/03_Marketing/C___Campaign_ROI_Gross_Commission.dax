@@ -1,0 +1,2 @@
+// C | Campaign ROI Gross Commission
+DIVIDE([C | Primary Attributed Gross Commission AED] - [C | Marketing Spend AED], [C | Marketing Spend AED])

@@ -1,0 +1,2 @@
+// C | Cost per Qualified Lead AED
+DIVIDE([C | Marketing Spend AED], [C | Primary Qualified Leads])

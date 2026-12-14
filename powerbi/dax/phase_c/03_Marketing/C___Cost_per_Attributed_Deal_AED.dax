@@ -1,0 +1,2 @@
+// C | Cost per Attributed Deal AED
+DIVIDE([C | Marketing Spend AED], [C | Primary Attributed Deals])

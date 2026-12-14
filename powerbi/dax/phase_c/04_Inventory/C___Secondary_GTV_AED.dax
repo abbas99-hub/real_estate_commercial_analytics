@@ -1,0 +1,2 @@
+// C | Secondary GTV AED
+CALCULATE([Gross Transaction Value AED], FactTransaction[MarketType] = "Secondary")

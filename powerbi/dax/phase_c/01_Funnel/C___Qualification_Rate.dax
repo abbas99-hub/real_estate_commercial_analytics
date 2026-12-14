@@ -1,0 +1,2 @@
+// C | Qualification Rate
+DIVIDE([C | Qualified Leads], [C | Valid Leads])

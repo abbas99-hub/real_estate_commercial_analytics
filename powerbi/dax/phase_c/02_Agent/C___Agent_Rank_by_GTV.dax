@@ -1,0 +1,2 @@
+// C | Agent Rank by GTV
+RANKX(ALLSELECTED(DimAgent[AgentID]), [C | Agent Allocated GTV AED], , DESC, DENSE)

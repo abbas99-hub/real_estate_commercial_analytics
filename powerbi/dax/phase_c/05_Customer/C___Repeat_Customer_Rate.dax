@@ -1,0 +1,2 @@
+// C | Repeat Customer Rate
+DIVIDE([C | Repeat Transacting Customers], [C | Transacting Customers])

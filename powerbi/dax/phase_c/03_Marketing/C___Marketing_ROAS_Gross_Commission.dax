@@ -1,0 +1,2 @@
+// C | Marketing ROAS Gross Commission
+DIVIDE([C | Primary Attributed Gross Commission AED], [C | Marketing Spend AED])

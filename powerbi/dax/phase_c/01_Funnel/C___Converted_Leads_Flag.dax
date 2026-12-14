@@ -1,0 +1,2 @@
+// C | Converted Leads Flag
+CALCULATE([C | Valid Leads], FactLead[IsConverted] = TRUE())

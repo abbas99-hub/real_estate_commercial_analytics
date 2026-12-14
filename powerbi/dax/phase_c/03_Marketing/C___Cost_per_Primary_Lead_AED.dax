@@ -1,0 +1,2 @@
+// C | Cost per Primary Lead AED
+DIVIDE([C | Marketing Spend AED], [C | Primary Attributed Leads])

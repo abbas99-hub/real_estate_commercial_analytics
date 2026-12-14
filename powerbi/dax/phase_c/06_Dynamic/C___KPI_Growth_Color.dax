@@ -1,0 +1,2 @@
+// C | KPI Growth Color
+SWITCH(TRUE(), ISBLANK([GTV QoQ Growth %]), "#F4D6B0", [GTV QoQ Growth %] > 0, "#5BC0DE", [GTV QoQ Growth %] < 0, "#D97706", "#F4D6B0")

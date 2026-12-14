@@ -1,0 +1,2 @@
+// C | Qualified Leads
+CALCULATE([C | Valid Leads], FactLead[QualificationStatus] = "Qualified")

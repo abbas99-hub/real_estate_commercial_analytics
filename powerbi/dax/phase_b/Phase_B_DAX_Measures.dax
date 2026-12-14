@@ -1,0 +1,175 @@
+// UAE Brokerage synthetic model | as-of 2026-11-02
+// Assumes explicit relationship model described in Relationship_Design.md
+// Business-rule blockers documented in Phase4 validation report.
+
+// Revenue | Distinct completed transactions
+MEASURE _Measures[Completed Deals] = CALCULATE(DISTINCTCOUNT(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed")
+
+// Revenue | Completed sales only
+MEASURE _Measures[Gross Transaction Value AED] = CALCULATE(SUM(FactTransaction[TransactionValueAED]), FactTransaction[TransactionStatus] = "Completed")
+
+// Revenue | Completed transaction average
+MEASURE _Measures[Average Deal Size AED] = DIVIDE([Gross Transaction Value AED], [Completed Deals])
+
+// Revenue | Earned gross commission
+MEASURE _Measures[Gross Commission AED] = CALCULATE(SUM(FactCommission[GrossCommissionAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Earned agent payouts, commission headers
+MEASURE _Measures[Agent Commission AED] = CALCULATE(SUM(FactCommission[AgentCommissionTotalAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Gross commission after agent payout
+MEASURE _Measures[Brokerage Gross Share AED] = CALCULATE(SUM(FactCommission[BrokerageGrossShareAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Brokerage deductions
+MEASURE _Measures[Other Deductions AED] = CALCULATE(SUM(FactCommission[OtherDeductionsAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Earned brokerage net commission
+MEASURE _Measures[Brokerage Net Commission AED] = CALCULATE(SUM(FactCommission[BrokerageNetCommissionAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Cash collected to cutoff
+MEASURE _Measures[Commission Received AED] = CALCULATE(SUM(FactCommission[AmountReceivedAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Outstanding receivables
+MEASURE _Measures[Outstanding Commission AED] = CALCULATE(SUM(FactCommission[OutstandingCommissionAED]), FactCommission[CommissionStatus] = "Earned")
+
+// Revenue | Cash collected as share of earned net
+MEASURE _Measures[Commission Collection Rate] = DIVIDE([Commission Received AED], [Brokerage Net Commission AED])
+
+// Revenue | Earned gross commission per deal
+MEASURE _Measures[Average Commission per Deal AED] = DIVIDE([Gross Commission AED], [Completed Deals])
+
+// Revenue | Pending not earned
+MEASURE _Measures[Pending Transaction Value AED] = CALCULATE(SUM(FactTransaction[TransactionValueAED]), FactTransaction[TransactionStatus] = "Pending")
+
+// Funnel | Valid leads
+MEASURE _Measures[Total Valid Leads] = CALCULATE(DISTINCTCOUNT(FactLead[LeadID]), FactLead[IsDuplicate] = FALSE())
+
+// Funnel | Qualified valid leads
+MEASURE _Measures[Qualified Leads] = CALCULATE([Total Valid Leads], FactLead[QualificationStatus] = "Qualified")
+
+// Funnel | Qualification percentage
+MEASURE _Measures[Qualification Rate] = DIVIDE([Qualified Leads], [Total Valid Leads])
+
+// Funnel | CRM converted flag
+MEASURE _Measures[Converted Leads] = CALCULATE([Total Valid Leads], FactLead[IsConverted] = TRUE())
+
+// Funnel | Descriptive cohort metric; control maturity window
+MEASURE _Measures[Lead Conversion Rate] = DIVIDE([Converted Leads], [Total Valid Leads])
+
+// Funnel | Lost leads
+MEASURE _Measures[Lost Leads] = CALCULATE([Total Valid Leads], FactLead[LeadStatus] = "Lost")
+
+// Funnel | Lost divided by valid
+MEASURE _Measures[Lead Loss Rate] = DIVIDE([Lost Leads], [Total Valid Leads])
+
+// Funnel | Nonnegative responses
+MEASURE _Measures[Average First Response Minutes] = CALCULATE(AVERAGE(FactLead[FirstResponseMinutes]), FactLead[FirstResponseMinutes] >= 0)
+
+// Funnel | Open lead expected value; not closed revenue
+MEASURE _Measures[Open Pipeline Value AED] = CALCULATE(SUM(FactLead[ExpectedDealValueAED]), FactLead[IsDuplicate] = FALSE(), NOT (FactLead[LeadStatus] IN {"Converted", "Lost"}))
+
+// Agent | Completed CRM activities
+MEASURE _Measures[Completed Activities] = CALCULATE(COUNTROWS(FactActivity), FactActivity[ActivityStatus] = "Completed")
+
+// Agent | Completed property viewings
+MEASURE _Measures[Completed Viewings] = CALCULATE(COUNTROWS(FactViewing), FactViewing[ViewingStatus] = "Completed")
+
+// Agent | Activity density
+MEASURE _Measures[Activities per Lead] = DIVIDE([Completed Activities], [Total Valid Leads])
+
+// Agent | Viewing density
+MEASURE _Measures[Viewings per Lead] = DIVIDE([Completed Viewings], [Total Valid Leads])
+
+// Agent | Agent monthly lead target
+MEASURE _Measures[Lead Target] = SUM(FactMonthlyTargets[LeadTarget])
+
+// Agent | Agent monthly deal target
+MEASURE _Measures[Deal Target] = SUM(FactMonthlyTargets[DealTarget])
+
+// Agent | Agent commission target
+MEASURE _Measures[Commission Target AED] = SUM(FactMonthlyTargets[CommissionTargetAED])
+
+// Agent | Requires aligned agent/month filters
+MEASURE _Measures[Lead Target Achievement] = DIVIDE([Total Valid Leads], [Lead Target])
+
+// Agent | Requires aligned agent/month filters
+MEASURE _Measures[Deal Target Achievement] = DIVIDE([Completed Deals], [Deal Target])
+
+// Marketing | Actual campaign spend
+MEASURE _Measures[Marketing Spend AED] = SUM(FactMarketingSpend[ActualSpendAED])
+
+// Marketing | Planned budget, including future
+MEASURE _Measures[Planned Marketing Budget AED] = SUM(FactMarketingSpend[PlannedBudgetAED])
+
+// Marketing | Primary campaign touchpoint count; requires campaign bridge filtering
+MEASURE _Measures[Campaign Primary Leads] = CALCULATE(DISTINCTCOUNT(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+
+// Marketing | Spend per primary-attributed lead
+MEASURE _Measures[Cost per Primary Lead AED] = DIVIDE([Marketing Spend AED], [Campaign Primary Leads])
+
+// Marketing | Primary-attributed qualified leads
+MEASURE _Measures[Campaign Qualified Leads] = VAR LeadSet = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE()) RETURN CALCULATE([Qualified Leads], TREATAS(LeadSet, FactLead[LeadID]))
+
+// Marketing | Spend per qualified lead
+MEASURE _Measures[Cost per Qualified Lead AED] = DIVIDE([Marketing Spend AED], [Campaign Qualified Leads])
+
+// Marketing | Primary-attributed completed deals
+MEASURE _Measures[Campaign Completed Deals] = VAR LeadSet = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE()) RETURN CALCULATE([Completed Deals], TREATAS(LeadSet, FactTransaction[LeadID]))
+
+// Marketing | Cost per completed sale
+MEASURE _Measures[Cost per Completed Deal AED] = DIVIDE([Marketing Spend AED], [Campaign Completed Deals])
+
+// Marketing | Last-touch attribution, no double counting of commission headers
+MEASURE _Measures[Campaign Attributed Gross Commission AED] = VAR LeadSet = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE()) VAR TxSet = CALCULATETABLE(VALUES(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed", TREATAS(LeadSet, FactTransaction[LeadID])) RETURN CALCULATE([Gross Commission AED], TREATAS(TxSet, FactCommission[TransactionID]))
+
+// Marketing | Attribution assumption; blocked until campaign-date remediation
+MEASURE _Measures[Campaign ROI] = DIVIDE([Campaign Attributed Gross Commission AED] - [Marketing Spend AED], [Marketing Spend AED])
+
+// Inventory | Use one selected snapshot date
+MEASURE _Measures[Available Inventory Units] = CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), FactInventorySnapshot[ListingStatus] = "Available")
+
+// Inventory | Use one selected snapshot date
+MEASURE _Measures[Reserved Inventory Units] = CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), FactInventorySnapshot[IsReserved] = TRUE())
+
+// Inventory | Use one selected snapshot date
+MEASURE _Measures[Sold Inventory Units] = CALCULATE(DISTINCTCOUNT(FactInventorySnapshot[PropertyID]), FactInventorySnapshot[IsSold] = TRUE())
+
+// Inventory | Use one selected snapshot date
+MEASURE _Measures[Average Active Days on Market] = CALCULATE(AVERAGE(FactInventorySnapshot[DaysOnMarket]), FactInventorySnapshot[IsActiveListing] = TRUE())
+
+// Inventory | Completed sale price
+MEASURE _Measures[Average Completed Sale Price AED] = CALCULATE(AVERAGE(FactTransaction[AgreedSellingPriceAED]), FactTransaction[TransactionStatus] = "Completed")
+
+// Inventory | Project-level target; requires project filter
+MEASURE _Measures[Project Sales Target AED] = SUM(DimProject[TargetSalesValueAED])
+
+// Inventory | Use project relationship and completed deals
+MEASURE _Measures[Project Sales Achievement] = DIVIDE([Gross Transaction Value AED], [Project Sales Target AED])
+
+// Customer | Distinct customers with completed transactions
+MEASURE _Measures[Transacting Customers] = CALCULATE(DISTINCTCOUNT(FactTransaction[CustomerID]), FactTransaction[TransactionStatus] = "Completed")
+
+// Customer | Customers with two or more completed deals
+MEASURE _Measures[Repeat Transacting Customers] = COUNTROWS(FILTER(VALUES(FactTransaction[CustomerID]), CALCULATE([Completed Deals], FactTransaction[TransactionStatus] = "Completed") > 1))
+
+// Customer | Repeat share of transacting customers
+MEASURE _Measures[Repeat Customer Rate] = DIVIDE([Repeat Transacting Customers], [Transacting Customers])
+
+// Customer | As-of reporting cutoff; adjust for new snapshots
+MEASURE _Measures[Overdue Follow Ups] = CALCULATE(DISTINCTCOUNT(FactLead[LeadID]), FactLead[NextFollowUpDate] < DATE(2026,11,2), NOT(FactLead[LeadStatus] IN {"Converted","Lost"}))
+
+// Customer | Requires relationship filtering to be evaluated in intended context
+MEASURE _Measures[Leads Without Activity] = COUNTROWS(EXCEPT(VALUES(FactLead[LeadID]), VALUES(FactActivity[LeadID])))
+
+// Customer | Average GTV per buyer
+MEASURE _Measures[Customer Revenue per Buyer AED] = DIVIDE([Gross Transaction Value AED], [Transacting Customers])
+
+// Agent | Agent payouts from transaction-agent allocation
+MEASURE _Measures[Allocated Agent Commission AED] = VAR TxSet = CALCULATETABLE(VALUES(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed") RETURN CALCULATE(SUM(BridgeTransactionAgent[AgentCommissionAED]), TREATAS(TxSet, BridgeTransactionAgent[TransactionID]))
+
+// Agent | Agent share of completed GTV
+MEASURE _Measures[Allocated Agent GTV AED] = VAR TxSet = CALCULATETABLE(VALUES(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed") RETURN SUMX(FILTER(BridgeTransactionAgent, BridgeTransactionAgent[TransactionID] IN TxSet), BridgeTransactionAgent[AgentAllocationPercentage] / 100 * LOOKUPVALUE(FactTransaction[TransactionValueAED], FactTransaction[TransactionID], BridgeTransactionAgent[TransactionID]))
+
+// Agent | Deals with an agent allocation
+MEASURE _Measures[Allocated Agent Deals] = VAR TxSet = CALCULATETABLE(VALUES(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed") RETURN CALCULATE(DISTINCTCOUNT(BridgeTransactionAgent[TransactionID]), TREATAS(TxSet, BridgeTransactionAgent[TransactionID]))
+

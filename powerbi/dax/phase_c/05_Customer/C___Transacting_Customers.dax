@@ -1,0 +1,2 @@
+// C | Transacting Customers
+CALCULATE(DISTINCTCOUNT(FactTransaction[CustomerID]), FactTransaction[TransactionStatus] = "Completed")

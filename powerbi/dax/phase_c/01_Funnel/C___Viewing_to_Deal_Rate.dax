@@ -1,0 +1,4 @@
+// C | Viewing to Deal Rate
+VAR Viewed = CALCULATETABLE(VALUES(FactViewing[LeadID]), FactViewing[ViewingStatus] = "Completed")
+VAR Sold = CALCULATETABLE(VALUES(FactTransaction[LeadID]), FactTransaction[TransactionStatus] = "Completed")
+RETURN DIVIDE(COUNTROWS(INTERSECT(Viewed, Sold)), COUNTROWS(Viewed))

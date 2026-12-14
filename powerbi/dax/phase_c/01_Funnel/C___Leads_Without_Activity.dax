@@ -1,0 +1,3 @@
+// C | Leads Without Activity
+VAR ActivityLeadIDs = VALUES(FactActivity[LeadID])
+RETURN CALCULATE([C | Valid Leads], NOT(FactLead[LeadID] IN ActivityLeadIDs))

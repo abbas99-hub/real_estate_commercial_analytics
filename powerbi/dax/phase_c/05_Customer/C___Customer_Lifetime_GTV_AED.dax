@@ -1,0 +1,2 @@
+// C | Customer Lifetime GTV AED
+CALCULATE([Gross Transaction Value AED], REMOVEFILTERS(DimDate))

@@ -1,0 +1,2 @@
+// C | Team GTV Share
+DIVIDE([C | Agent Allocated GTV AED], CALCULATE([C | Agent Allocated GTV AED], REMOVEFILTERS(DimSalesTeam), REMOVEFILTERS(DimAgent)))

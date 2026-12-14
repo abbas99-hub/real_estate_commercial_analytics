@@ -1,0 +1,4 @@
+// C | Agent Allocated Commission AED
+SUMX(BridgeTransactionAgent, VAR TxID = BridgeTransactionAgent[TransactionID]
+VAR TxStatus = LOOKUPVALUE(FactTransaction[TransactionStatus], FactTransaction[TransactionID], TxID)
+RETURN IF(TxStatus = "Completed", BridgeTransactionAgent[AgentCommissionAED], 0))

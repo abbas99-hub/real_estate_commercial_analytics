@@ -1,0 +1,2 @@
+// C | Open Leads
+CALCULATE([C | Valid Leads], NOT(FactLead[LeadStatus] IN {"Converted","Lost","Unresponsive"}))

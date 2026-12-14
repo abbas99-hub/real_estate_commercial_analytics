@@ -1,0 +1,3 @@
+// C | Target Achievement Color
+VAR Ratio = [Deal Target Achievement]
+RETURN SWITCH(TRUE(), ISBLANK(Ratio), "#F4D6B0", Ratio >= 1, "#5BC0DE", Ratio >= 0.9, "#F4D6B0", "#D97706")

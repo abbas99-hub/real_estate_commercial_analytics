@@ -1,0 +1,2 @@
+// C | Lead to Viewing Rate
+DIVIDE([C | Leads With Completed Viewings], [C | Valid Leads])

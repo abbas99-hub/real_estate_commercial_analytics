@@ -1,0 +1,2 @@
+// C | Agent Deal Participation
+CALCULATE(DISTINCTCOUNT(BridgeTransactionAgent[TransactionID]), FactTransaction[TransactionStatus] = "Completed")

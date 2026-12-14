@@ -1,0 +1,4 @@
+// C | Executive Narrative
+VAR Growth = [GTV QoQ Growth %]
+VAR Deals = [Completed Deals]
+RETURN "Completed deals: " & FORMAT(Deals, "#,0") & ". Quarter-on-quarter GTV " & IF(ISBLANK(Growth), "has no comparable baseline.", IF(Growth >= 0, "grew ", "declined ") & FORMAT(ABS(Growth), "0.0%") & ".")

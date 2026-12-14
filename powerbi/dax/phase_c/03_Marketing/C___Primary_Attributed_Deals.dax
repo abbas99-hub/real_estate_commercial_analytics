@@ -1,0 +1,3 @@
+// C | Primary Attributed Deals
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE(DISTINCTCOUNT(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed", TREATAS(IDs, FactTransaction[LeadID]))

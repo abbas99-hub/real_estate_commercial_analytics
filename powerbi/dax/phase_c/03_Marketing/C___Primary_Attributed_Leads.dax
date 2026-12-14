@@ -1,0 +1,3 @@
+// C | Primary Attributed Leads
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE([C | Valid Leads], TREATAS(IDs, FactLead[LeadID]))

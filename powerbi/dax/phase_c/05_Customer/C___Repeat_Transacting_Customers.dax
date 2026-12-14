@@ -1,0 +1,2 @@
+// C | Repeat Transacting Customers
+COUNTROWS(FILTER(VALUES(FactTransaction[CustomerID]), CALCULATE(DISTINCTCOUNT(FactTransaction[TransactionID]), FactTransaction[TransactionStatus] = "Completed") >= 2))

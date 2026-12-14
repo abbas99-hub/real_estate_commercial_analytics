@@ -1,0 +1,2 @@
+// C | Response SLA 15m Rate
+DIVIDE(CALCULATE([C | Valid Leads], FactLead[FirstResponseMinutes] >= 0, FactLead[FirstResponseMinutes] <= 15), CALCULATE([C | Valid Leads], NOT ISBLANK(FactLead[FirstResponseMinutes])))

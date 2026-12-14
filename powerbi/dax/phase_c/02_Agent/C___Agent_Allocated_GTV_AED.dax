@@ -1,0 +1,5 @@
+// C | Agent Allocated GTV AED
+SUMX(BridgeTransactionAgent, VAR TxID = BridgeTransactionAgent[TransactionID]
+VAR TxValue = LOOKUPVALUE(FactTransaction[TransactionValueAED], FactTransaction[TransactionID], TxID)
+VAR TxStatus = LOOKUPVALUE(FactTransaction[TransactionStatus], FactTransaction[TransactionID], TxID)
+RETURN IF(TxStatus = "Completed", TxValue * DIVIDE(BridgeTransactionAgent[AgentAllocationPercentage],100), 0))

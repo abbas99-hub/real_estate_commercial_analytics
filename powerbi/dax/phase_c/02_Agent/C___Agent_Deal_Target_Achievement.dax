@@ -1,0 +1,2 @@
+// C | Agent Deal Target Achievement
+DIVIDE([C | Agent Allocated Deal Equivalents], [C | Agent Deal Target])

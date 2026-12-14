@@ -1,0 +1,3 @@
+// C | Overdue Follow Ups
+VAR Cutoff = MIN(DATE(2026,11,2), MAX(DimDate[Date]))
+RETURN CALCULATE([C | Valid Leads], NOT(FactLead[LeadStatus] IN {"Converted","Lost","Unresponsive"}), NOT ISBLANK(FactLead[NextFollowUpDate]), FactLead[NextFollowUpDate] < Cutoff)

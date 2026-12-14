@@ -1,0 +1,2 @@
+// C | Lost Leads
+CALCULATE([C | Valid Leads], FactLead[LeadStatus] = "Lost")

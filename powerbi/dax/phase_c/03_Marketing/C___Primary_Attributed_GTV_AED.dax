@@ -1,0 +1,3 @@
+// C | Primary Attributed GTV AED
+VAR IDs = CALCULATETABLE(VALUES(BridgeLeadCampaign[LeadID]), BridgeLeadCampaign[IsPrimaryAttribution] = TRUE())
+RETURN CALCULATE(SUM(FactTransaction[TransactionValueAED]), FactTransaction[TransactionStatus] = "Completed", TREATAS(IDs, FactTransaction[LeadID]))

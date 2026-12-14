@@ -1,0 +1,2 @@
+// C | Agent Average Allocated Deal Size AED
+DIVIDE([C | Agent Allocated GTV AED], [C | Agent Allocated Deal Equivalents])

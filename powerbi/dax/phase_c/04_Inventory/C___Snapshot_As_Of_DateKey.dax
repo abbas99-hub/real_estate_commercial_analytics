@@ -1,0 +1,4 @@
+// C | Snapshot As Of DateKey
+VAR SelectedDate = MIN(MAX(DimDate[Date]), DATE(2026,11,2))
+VAR DateKeyLimit = YEAR(SelectedDate)*10000 + MONTH(SelectedDate)*100 + DAY(SelectedDate)
+RETURN CALCULATE(MAX(FactInventorySnapshot[SnapshotDateKey]), REMOVEFILTERS(DimDate), FactInventorySnapshot[SnapshotDateKey] <= DateKeyLimit)
