@@ -152,16 +152,6 @@ See:
 ```text
 real_estate_commercial_analytics/
 ├── README.md
-├── .gitignore
-├── docs/
-│   ├── business_requirements.md
-│   ├── implementation_guide.md
-│   ├── release_status.md
-│   ├── architecture.md
-│   ├── DataDictionary.csv
-│   ├── KPIDefinitions.csv
-│   ├── Relationship_Map.csv
-│   └── Table_Manifest.csv
 ├── powerbi/
 │   ├── dax/
 │   │   ├── phase_b/
@@ -170,11 +160,8 @@ real_estate_commercial_analytics/
 │   ├── power_query/
 │   │   ├── functions/
 │   │   └── queries/
-│   ├── report/
-│   └── theme/
 ├── sql/
-└── assets/
-    └── screenshots/
+
 ```
 
 ## 9. Repository contents and PBIX note
