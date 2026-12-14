@@ -1,6 +1,3 @@
--- SQL Server QA examples for the synthetic UAE brokerage dataset.
--- Assumes CSV data has been loaded into stg tables created by 01_create_staging_tables.sql.
-
 -- 1. Project/community mismatch: property master vs linked project.
 SELECT COUNT_BIG(*) AS ProjectCommunityMismatchRows
 FROM stg.DimProperty p
